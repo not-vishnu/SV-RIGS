@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #121212;
+            color: white;
+        }
+        .chat-container {
+            width: 400px;
+            background: #1e1e1e;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0, 198, 255, 0.3);
+        }
+        .chat-box {
+            height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+            border-bottom: 2px solid #0072ff;
+        }
+        .chat-input {
+            display: flex;
+            padding: 10px;
+            border-top: 2px solid #0072ff;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            outline: none;
+            font-size: 16px;
+        }
+        .chat-input button {
+            padding: 10px 15px;
+            background: #0072ff;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-box" id="chat-box"></div>
+        <div class="chat-input">
+            <input type="text" id="user-input" placeholder="Type a message...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            let userInput = document.getElementById("user-input").value;
+            if (userInput.trim() === "") return;
+
+            appendMessage("You: " + userInput, "user");
+            document.getElementById("user-input").value = "";
+
+            let botReply = await getBotResponse(userInput);
+            appendMessage("Bot: " + botReply, "bot");
+        }
+
+        function appendMessage(message, sender) {
+            let chatBox = document.getElementById("chat-box");
+            let messageElement = document.createElement("p");
+            messageElement.textContent = message;
+            messageElement.style.padding = "10px";
+            messageElement.style.borderRadius = "5px";
+            messageElement.style.margin = "5px 0";
+            messageElement.style.backgroundColor = sender === "user" ? "#0072ff" : "#333";
+            messageElement.style.color = "white";
+            chatBox.appendChild(messageElement);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function getBotResponse(input) {
+            try {
+                let response = await fetch("https://api.openai.com/v1/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer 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"
+                    },
+                    body: JSON.stringify({
+                        model: "text-davinci-003",
+                        prompt: input,
+                        max_tokens: 100
+                    })
+                });
+                let data = await response.json();
+                return data.choices[0].text.trim();
+            } catch (error) {
+                return "Sorry, I am having trouble responding right now.";
+            }
+        }
+    </script>
+</body>
+</html>
